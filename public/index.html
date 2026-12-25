@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en" data-theme="black">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="ShelfCount: simple stock tracking for shops, with roles for admins, editors and viewers. Interactive demo with fictional data." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>ShelfCount</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/views.css" />
+    <link rel="stylesheet" href="css/themes.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/accounts.css" />
+    <script>
+      // Applied before the first paint, so the white theme never flashes black.
+      try {
+        if (localStorage.getItem("shelfcount-theme-v1") === "white") {
+          document.documentElement.dataset.theme = "white";
+          document.querySelector('meta[name="theme-color"]').content = "#f9f9f9";
+        }
+      } catch {}
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <main id="loginView" class="login hidden">
+      <div class="login-glow" aria-hidden="true"></div>
+      <div class="login-brand">
+        <span class="app-mark" aria-hidden="true">S</span>
+        <h1>Shelf<span>Count</span></h1>
+        <p>Sign in with your account to see the stock.</p>
+      </div>
+      <form id="loginForm" class="login-form">
+        <label for="loginUsername">Username</label>
+        <div class="login-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21a8 8 0 0 1 16 0" />
+          </svg>
+          <input id="loginUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required />
+        </div>
+        <label for="loginPassword">Password</label>
+        <div class="login-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="3" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          <input id="loginPassword" type="password" autocomplete="current-password" maxlength="72" required />
+          <button id="loginReveal" class="login-reveal" type="button" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        <div id="loginError" class="login-error" role="alert"></div>
+        <button id="loginButton" class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <section id="demoLogin" class="demo-login hidden" aria-label="Demo accounts">
+        <p>This is a demo with fictional data, kept only in your browser. Choose a role to try it:</p>
+        <div id="demoUsers" class="demo-users"></div>
+      </section>
+    </main>
+    <main id="homeView" class="page hidden">
+      <header class="page-head">
+        <div>
+          <small id="homeDate" class="cal-date"><b>Today</b></small>
+          <h1 id="homeGreeting">Hello</h1>
+        </div>
+        <span class="sync-pill" data-sync-status>Connecting</span>
+      </header>
+      <section id="homeHero" class="hero" role="button" tabindex="0" aria-label="Total stock, open Stock">
+        <div class="hero-top">
+          <span class="hero-label">Total stock</span><span id="homeCategoryCount" class="hero-current"></span>
+        </div>
+        <div class="hero-value"><strong id="homeTotal">0</strong><span>units</span></div>
+        <p id="homeInsights" class="hero-note"></p>
+        <div id="homeSpark" class="hero-spark" aria-hidden="true"></div>
+        <div class="hero-foot"><span id="homeLastSaved">Not saved yet</span><span id="homeProductsCount">0 products</span></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Runs out first</h2>
+          <span id="homeLowCount" class="count-badge"></span>
+        </div>
+        <div id="homeRunningOut" class="runout"></div>
+      </section>
+      <section id="homeCategories" class="card split" aria-label="Stock by category"></section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Recent updates</h2>
+          <span id="homeActivityCaption" class="muted"></span>
+        </div>
+        <div id="homeActivity" class="activity"></div>
+      </section>
+    </main>
+    <main id="categoryView" class="page hidden">
+      <header class="page-head page-head-sub">
+        <button class="back" data-open-view="home" type="button" aria-label="Back to Home">‹ Home</button>
+        <h1 id="categoryTitle">Category</h1>
+        <p id="categorySubtitle" class="muted"></p>
+      </header>
+      <section class="card stock-summary">
+        <div class="stock-summary-total"><strong id="categoryTotal">0</strong><span>units</span></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Products</h2>
+          <span id="categoryCount" class="inventory-count">0</span>
+        </div>
+        <div id="categoryProducts" class="product-list"></div>
+      </section>
+    </main>
+    <main id="stockView" class="page hidden">
+      <header class="page-head">
+        <div>
+          <small class="eyebrow">Inventory</small>
+          <h1>Stock</h1>
+        </div>
+        <span class="sync-pill" data-sync-status>Connecting</span>
+      </header>
+      <section class="card stock-summary">
+        <div class="stock-summary-total"><strong id="stockTotal">0</strong><span>units</span></div>
+        <div id="update"></div>
+        <button id="startCountButton" data-needs="editStock" class="btn btn-primary count-start" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 6H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"
+            />
+            <path d="M9 13l2 2 4-4" /></svg
+          ><span id="startCountLabel">Start stock count</span>
+        </button>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Products</h2>
+          <span id="stockProductCount" class="inventory-count">0</span>
+        </div>
+        <input id="search" class="field field-search" placeholder="Search products" autocomplete="off" type="search" />
+        <div class="legend" aria-label="Days of stock legend">
+          <span><i class="dot dot-red"></i>&lt; 1 day</span><span id="legendMid"><i class="dot dot-orange"></i>1–2.5 days</span
+          ><span id="legendHigh"><i class="dot dot-green"></i>&gt; 2.5 days</span>
+        </div>
+        <div id="products" class="product-list"></div>
+      </section>
+      <div class="button-row">
+        <button id="shareButton" class="btn btn-primary" type="button">Share stock</button
+        ><button id="resetButton" data-needs="resetStock" class="btn btn-danger" type="button">Reset stock</button>
+      </div>
+    </main>
+    <main id="salesView" class="page hidden">
+      <header class="page-head">
+        <div>
+          <small class="eyebrow">What sells</small>
+          <h1>Sales</h1>
+        </div>
+        <span class="sync-pill" data-sync-status>Connecting</span>
+      </header>
+      <section class="hero" aria-label="Daily sales">
+        <div class="hero-top"><span class="hero-label">Daily sales</span><span id="salesSetCount" class="hero-current"></span></div>
+        <div class="hero-value"><strong id="salesTotal">0</strong><span>units / day</span></div>
+        <div class="hero-insights"><span id="salesCover"></span><span id="salesMeasured"></span></div>
+      </section>
+      <section id="salesCategories" class="tiles" aria-label="Sales by category"></section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Daily sales</h2>
+          <span class="muted">units / day</span>
+        </div>
+        <p class="muted">Units sold per day, used to estimate how long the stock lasts.</p>
+        <div id="dailySales" class="sales-grid"></div>
+        <button class="btn btn-secondary edit-sales" type="button" data-open-view="bulk" data-needs="bulkEdit">Edit in Bulk edit</button>
+      </section>
+    </main>
+    <main id="chartView" class="page hidden">
+      <header class="page-head">
+        <div>
+          <small class="eyebrow">History</small>
+          <h1>Charts</h1>
+        </div>
+        <span class="sync-pill" data-sync-status>Connecting</span>
+      </header>
+      <div class="segmented chart-range" role="radiogroup" aria-label="Range">
+        <button type="button" role="radio" data-chart-range="week" aria-checked="false">Week</button
+        ><button type="button" role="radio" data-chart-range="month" aria-checked="true">Month</button
+        ><button type="button" role="radio" data-chart-range="year" aria-checked="false">Year</button
+        ><button type="button" role="radio" data-chart-range="all" aria-checked="false">All Time</button>
+      </div>
+      <div class="chart-title">
+        <h2 id="chartTitle">Total stock</h2>
+        <p id="chartSubtitle" class="muted"></p>
+      </div>
+      <div id="chartLine" class="chart-area" role="img" aria-label="Stock level over time"></div>
+      <div class="chart-key">
+        <span><i style="background: var(--accent)"></i><b id="chartSoldLabel" style="font-weight: inherit">Sold per day</b></span
+        ><span><i style="background: var(--muted); opacity: 0.55"></i>Received</span>
+      </div>
+      <div id="chartBars" class="chart-area" role="img" aria-label="Units sold and received per day"></div>
+      <small class="chart-caption">Current stock</small>
+      <div id="chartTiles" class="chart-tiles"></div>
+    </main>
+    <main id="settingsView" class="page hidden">
+      <header class="page-head">
+        <div>
+          <small class="eyebrow">Preferences</small>
+          <h1>Settings</h1>
+        </div>
+        <span class="sync-pill" data-sync-status>Connecting</span>
+      </header>
+      <section class="list-group">
+        <h3>Account</h3>
+        <div class="list-row">
+          <span class="list-copy"><strong id="accountName"></strong><small id="accountUsername"></small></span>
+          <span id="accountRole" class="list-value accent"></span>
+        </div>
+        <details class="list-row list-details">
+          <summary><strong>Change password</strong></summary>
+          <form id="passwordForm" class="password-form">
+            <input id="currentPassword" class="field" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password" required />
+            <input id="newPassword" class="field" type="password" autocomplete="new-password" placeholder="New password" aria-label="New password" minlength="8" maxlength="72" required />
+            <input id="repeatPassword" class="field" type="password" autocomplete="new-password" placeholder="Repeat new password" aria-label="Repeat new password" minlength="8" maxlength="72" required />
+            <button class="btn btn-primary" type="submit">Change password</button>
+          </form>
+          <div id="passwordStatus" class="note" role="status" aria-live="polite"></div>
+        </details>
+        <button id="revokeSessionsButton" class="list-row list-link" type="button">
+          <span class="list-copy"
+            ><strong>Sign out my other devices</strong><small id="revokeStatus">Use it if you lost a phone</small></span
+          >
+        </button>
+      </section>
+      <section class="list-group" data-needs="manageUsers">
+        <h3>Admin</h3>
+        <button class="list-row list-link" type="button" data-open-view="bulk">
+          <span class="list-copy"><strong>Bulk edit</strong><small>Change stock and daily sales for many products at once</small></span>
+        </button>
+        <button class="list-row list-link" type="button" data-open-view="users">
+          <span class="list-copy"><strong>Users</strong><small>Who can sign in, and what they may do</small></span>
+        </button>
+        <button class="list-row list-link" type="button" data-open-view="products">
+          <span class="list-copy"><strong>Products</strong><small>Add or remove products and categories</small></span
+          ><span id="settingsProductsCount" class="list-value">0</span>
+        </button>
+      </section>
+      <section class="list-group">
+        <h3>Appearance</h3>
+        <div class="list-row">
+          <span class="list-copy"><strong>Theme</strong><small>Saved on this device</small></span>
+          <div class="segmented" role="radiogroup" aria-label="Theme">
+            <button type="button" role="radio" data-theme-choice="white" aria-checked="false">White</button
+            ><button type="button" role="radio" data-theme-choice="black" aria-checked="true">Black</button>
+          </div>
+        </div>
+        <div class="list-row">
+          <span class="list-copy"><strong>Compact stock list</strong><small>Smaller rows, more products on screen</small></span
+          ><button id="compactToggle" class="switch" type="button" role="switch" aria-label="Compact stock list" aria-checked="false">
+            <span></span>
+          </button>
+        </div>
+        <div class="list-row list-stack">
+          <span class="list-copy"><strong>Start screen</strong><small>Opens first when you launch the app</small></span>
+          <div class="segmented seg-wide" role="radiogroup" aria-label="Start screen" data-pref="start">
+            <button type="button" role="radio" data-value="home" aria-checked="false">Home</button
+            ><button type="button" role="radio" data-value="stock" aria-checked="false">Stock</button
+            ><button type="button" role="radio" data-value="sales" aria-checked="false">Sales</button
+            ><button type="button" role="radio" data-value="charts" aria-checked="false">Charts</button>
+          </div>
+        </div>
+        <div class="list-row list-stack">
+          <span class="list-copy"><strong>Default chart period</strong><small>Selected when you open Charts</small></span>
+          <div class="segmented seg-wide" role="radiogroup" aria-label="Default chart period" data-pref="chart">
+            <button type="button" role="radio" data-value="week" aria-checked="false">Week</button
+            ><button type="button" role="radio" data-value="month" aria-checked="false">Month</button
+            ><button type="button" role="radio" data-value="year" aria-checked="false">Year</button
+            ><button type="button" role="radio" data-value="all" aria-checked="false">All Time</button>
+          </div>
+        </div>
+      </section>
+      <section class="list-group">
+        <h3>Stock</h3>
+        <div class="list-row list-stack">
+          <span class="list-copy"><strong>Plus / minus step</strong><small>How many units each tap on + or − changes</small></span>
+          <div class="segmented seg-wide" role="radiogroup" aria-label="Plus / minus step" data-pref="step">
+            <button type="button" role="radio" data-value="1" aria-checked="false">1</button
+            ><button type="button" role="radio" data-value="5" aria-checked="false">5</button
+            ><button type="button" role="radio" data-value="10" aria-checked="false">10</button>
+          </div>
+        </div>
+        <div class="list-row list-stack">
+          <span class="list-copy"
+            ><strong>Low stock alert</strong><small>Products with fewer days of stock than this show as running low</small></span
+          >
+          <div class="segmented seg-wide" role="radiogroup" aria-label="Low stock alert" data-pref="lowDays">
+            <button type="button" role="radio" data-value="1.5" aria-checked="false">1.5 days</button
+            ><button type="button" role="radio" data-value="2.5" aria-checked="false">2.5 days</button
+            ><button type="button" role="radio" data-value="4" aria-checked="false">4 days</button
+            ><button type="button" role="radio" data-value="7" aria-checked="false">7 days</button>
+          </div>
+        </div>
+        <div class="list-row">
+          <span class="list-copy"><strong>Drag to reorder</strong><small>Show drag handles in Stock</small></span
+          ><button
+            id="productReorderToggle"
+            class="switch"
+            type="button"
+            role="switch"
+            aria-label="Allow product drag to reorder"
+            aria-checked="false"
+          >
+            <span></span>
+          </button>
+        </div>
+        <div class="list-row">
+          <span class="list-copy"><strong>Product order</strong><small>Reset your custom order on this device</small></span
+          ><button id="resetProductOrderButton" class="btn btn-small" type="button">Reset</button>
+        </div>
+      </section>
+      <section class="list-group">
+        <h3>Data</h3>
+        <div class="list-row">
+          <span class="list-copy"><strong>Daily history</strong><small>One snapshot per day, used by Charts</small></span
+          ><span class="list-value">Kept forever</span>
+        </div>
+        <div class="list-row">
+          <span class="list-copy"><strong>Backups</strong><small>Automatic, once a day, on the server</small></span
+          ><span class="list-value">Kept 35 days</span>
+        </div>
+      </section>
+      <section class="list-group">
+        <h3>About</h3>
+        <div class="list-row">
+          <span class="list-copy"><strong>App version</strong></span
+          ><span id="appVersion" class="list-value accent"></span>
+        </div>
+        <div class="list-row">
+          <span class="list-copy"><strong>Server</strong></span
+          ><span id="appServer" class="list-value"></span>
+        </div>
+        <button id="resetDemoButton" class="list-row list-link hidden" type="button" data-demo-only>
+          <span class="list-copy"><strong>Start the demo again</strong><small>Puts the sample stock and users back</small></span>
+        </button>
+      </section>
+      <section class="list-group">
+        <button id="logoutButton" class="list-row list-danger" type="button">
+          <span class="list-copy"><strong>Sign out</strong></span>
+        </button>
+      </section>
+    </main>
+    <main id="productsView" data-needs="manageProducts" class="page hidden">
+      <header class="page-head page-head-sub">
+        <button class="back" data-open-view="settings" type="button" aria-label="Back to Settings">‹ Settings</button>
+        <h1>Products</h1>
+        <p class="muted">Changes apply to everyone right away.</p>
+      </header>
+      <section class="card">
+        <div class="card-head"><h2>Add a product</h2></div>
+        <form id="newProductForm" class="user-form">
+          <input id="newProductName" class="field" type="text" placeholder="e.g. Oat milk 1 L" aria-label="Product name" autocomplete="off" maxlength="40" required />
+          <select id="newProductCategory" class="field" aria-label="Category"></select>
+          <button class="btn btn-primary" type="submit">Add product</button>
+        </form>
+        <form id="newCategoryForm" class="add-row add-category">
+          <input id="newCategoryName" class="field" type="text" placeholder="New category" aria-label="New category name" autocomplete="off" maxlength="40" required />
+          <button class="btn btn-secondary" type="submit">Add category</button>
+        </form>
+        <div id="catalogStatus" class="note" role="status" aria-live="polite"></div>
+      </section>
+      <div id="catalogGroups" class="catalog"></div>
+    </main>
+    <main id="bulkView" data-needs="bulkEdit" class="page hidden">
+      <header class="page-head page-head-sub">
+        <button class="back" type="button" data-open-view="settings" aria-label="Back to Settings">‹ Settings</button>
+        <h1>Bulk edit</h1>
+        <p class="muted">Change as many values as you need. Nothing is saved until you press Save all.</p>
+      </header>
+      <section class="card">
+        <div class="card-head"><h2>Apply to many</h2></div>
+        <div class="bulk-tools">
+          <select id="bulkGroup" class="field" aria-label="Products">
+            <option value="all">All products</option>
+          </select>
+          <select id="bulkField" class="field" aria-label="Value to change">
+            <option value="stock">Stock</option>
+            <option value="sales">Sold / day</option>
+          </select>
+          <select id="bulkOperation" class="field" aria-label="Operation">
+            <option value="add">Add</option>
+            <option value="subtract">Subtract</option>
+            <option value="set">Set to</option>
+          </select>
+          <input id="bulkAmount" class="field" type="number" min="0" inputmode="decimal" placeholder="Amount" aria-label="Amount" />
+        </div>
+        <button id="bulkApply" class="btn btn-secondary" type="button">Apply</button>
+        <div id="bulkStatus" class="note" role="status" aria-live="polite"></div>
+      </section>
+      <div id="bulkRows" class="bulk-rows"></div>
+      <div class="bulk-bar">
+        <span id="bulkSummary">No changes</span>
+        <button id="bulkDiscard" class="btn btn-small" type="button" disabled>Discard</button>
+        <button id="bulkSave" class="btn btn-primary" type="button" disabled>Save all</button>
+      </div>
+    </main>
+    <main id="usersView" data-needs="manageUsers" class="page hidden">
+      <header class="page-head page-head-sub">
+        <button class="back" type="button" data-open-view="settings" aria-label="Back to Settings">‹ Settings</button>
+        <h1>Users</h1>
+        <p class="muted">Everyone signs in with their own account. A new role applies right away.</p>
+      </header>
+      <section class="card">
+        <div class="card-head"><h2>Add a user</h2></div>
+        <form id="newUserForm" class="user-form">
+          <input id="newUserName" class="field" type="text" placeholder="Name" aria-label="Name" autocomplete="off" maxlength="40" required />
+          <input id="newUserUsername" class="field" type="text" placeholder="Username" aria-label="Username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" required />
+          <input id="newUserPassword" class="field" type="password" placeholder="Password (8 or more characters)" aria-label="Password" autocomplete="new-password" minlength="8" maxlength="72" required />
+          <select id="newUserRole" class="field" aria-label="Role"></select>
+          <small id="newUserRoleNote" class="muted"></small>
+          <button class="btn btn-primary" type="submit">Add user</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Accounts</h2>
+          <span id="userCount" class="inventory-count">0</span>
+        </div>
+        <div id="userStatus" class="note" role="status" aria-live="polite"></div>
+        <div id="userList" class="user-list"></div>
+      </section>
+    </main>
+    <div id="confirmSheet" class="sheet-backdrop hidden" role="presentation">
+      <section class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmMessage"></p>
+        <div class="sheet-actions">
+          <button id="confirmCancel" class="btn btn-secondary" type="button">Cancel</button
+          ><button id="confirmAccept" class="btn btn-primary" type="button">Confirm</button>
+        </div>
+      </section>
+    </div>
+    <div id="countView" class="count-view hidden" role="dialog" aria-modal="true" aria-label="Stock count">
+      <div class="count-top">
+        <button id="countClose" class="count-icon" type="button" aria-label="Close count">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <div class="count-title"><strong>Stock count</strong><small id="countProgress"></small></div>
+        <button id="countReviewJump" class="count-icon count-icon-text" type="button">Review</button>
+      </div>
+      <div id="countSegments" class="count-segments" aria-hidden="true"></div>
+      <div id="countStep" class="count-step">
+        <div class="count-card">
+          <span id="countCategory" class="count-category"></span>
+          <h2 id="countName"></h2>
+          <p id="countMeta"></p>
+          <div class="count-display"><strong id="countValue"></strong><span>units</span></div>
+          <span id="countDiff" class="count-diff"></span>
+        </div>
+        <div class="count-pad">
+          <button type="button" class="count-key" data-count-key="1">1</button
+          ><button type="button" class="count-key" data-count-key="2">2</button
+          ><button type="button" class="count-key" data-count-key="3">3</button
+          ><button type="button" class="count-key" data-count-key="4">4</button
+          ><button type="button" class="count-key" data-count-key="5">5</button
+          ><button type="button" class="count-key" data-count-key="6">6</button
+          ><button type="button" class="count-key" data-count-key="7">7</button
+          ><button type="button" class="count-key" data-count-key="8">8</button
+          ><button type="button" class="count-key" data-count-key="9">9</button
+          ><button type="button" class="count-key count-key-text" data-count-key="same">Same</button
+          ><button type="button" class="count-key" data-count-key="0">0</button
+          ><button type="button" class="count-key count-key-text" data-count-key="back">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6h11v12H9l-6-6z" />
+              <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
+            </svg>
+          </button>
+        </div>
+        <div class="count-nav">
+          <button id="countPrev" class="btn btn-secondary" type="button">‹ Back</button
+          ><button id="countNext" class="btn btn-primary" type="button">Next</button>
+        </div>
+      </div>
+      <div id="countReview" class="count-review hidden">
+        <div class="count-summary"><small>New total</small><strong id="countNewTotal"></strong><span id="countSummaryText"></span></div>
+        <div id="countChanges" class="count-changes"></div>
+        <div class="count-nav">
+          <button id="countReviewBack" class="btn btn-secondary" type="button">‹ Back</button
+          ><button id="countSave" class="btn btn-primary" type="button">Save count</button>
+        </div>
+      </div>
+    </div>
+    <nav id="tabbar" class="tabbar hidden" aria-label="Main navigation">
+      <button class="tab" type="button" data-tab="charts">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 20h18" />
+          <path d="M5 15l4.5-5 3.5 3L19 6.5" />
+          <path d="M15 6h4.5v4.5" /></svg
+        ><span>Charts</span></button
+      ><button class="tab" type="button" data-tab="sales">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.5l2.5-7 4 14 2.5-7H21" /></svg><span>Sales</span></button
+      ><button class="tab" type="button" data-tab="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-5v5.5h-4A1.5 1.5 0 0 1 4 19z" /></svg
+        ><span>Home</span></button
+      ><button class="tab" type="button" data-tab="stock">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z" />
+          <path d="M4 7.2l8 4.3 8-4.3" />
+          <path d="M12 11.5V21" /></svg
+        ><span>Stock</span></button
+      ><button class="tab" type="button" data-tab="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h9.5" />
+          <path d="M18.5 7H20" />
+          <circle cx="16" cy="7" r="2.5" />
+          <path d="M4 17h1.5" />
+          <path d="M10.5 17H20" />
+          <circle cx="8" cy="17" r="2.5" /></svg
+        ><span>Settings</span>
+      </button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <div id="toastText">Ready to share</div>
+      <button id="toastButton" class="btn btn-small hidden" type="button">Share</button>
+    </div>
+  </body>
+</html>
