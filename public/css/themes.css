@@ -1,0 +1,193 @@
+html[data-theme] {
+  --accent: #e85002;
+  --accent-2: #f16001;
+  --gradient: linear-gradient(135deg, #f16001, #c10801);
+}
+
+html[data-theme="black"] {
+  --bg: #000;
+  --surface: #0d0d0d;
+  --surface-2: #1c1c1c;
+  --stroke: #222;
+  --stroke-2: #333;
+  --text: #f9f9f9;
+  --text-2: #c4c4c4;
+  --muted: #a7a7a7;
+  --accent-soft: rgba(232, 80, 2, 0.18);
+  --glass: rgba(0, 0, 0, 0.82);
+  --row: #161616;
+  --input: #000;
+  --shadow: none;
+}
+
+html[data-theme="white"] {
+  --bg: #f9f9f9;
+  --surface: #fff;
+  --surface-2: #ececec;
+  --stroke: #e3e3e3;
+  --stroke-2: #cfcfcf;
+  --text: #000;
+  --text-2: #333;
+  --muted: #646464;
+  --accent-soft: rgba(232, 80, 2, 0.12);
+  --glass: rgba(255, 255, 255, 0.86);
+  --row: #f4f4f4;
+  --input: #fff;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --red: #d92d20;
+  --orange: #b25e09;
+  --green: #18864b;
+  color-scheme: light;
+}
+
+html[data-theme] body:before {
+  display: none;
+}
+
+html[data-theme="white"] .login-glow {
+  display: none;
+}
+
+html[data-theme="black"] .login-glow {
+  background:
+    radial-gradient(40% 45% at 30% 40%, rgba(241, 96, 1, 0.42), transparent 70%),
+    radial-gradient(35% 40% at 72% 30%, rgba(193, 8, 1, 0.4), transparent 70%);
+}
+
+html[data-theme] .card,
+html[data-theme] .hero {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+html[data-theme] .hero {
+  border-color: var(--stroke);
+}
+
+html[data-theme] .hero-current {
+  background: var(--surface-2);
+}
+
+html[data-theme] .btn-primary,
+html[data-theme] .app-mark {
+  background: var(--gradient);
+  color: #fff;
+  box-shadow: none;
+}
+
+html[data-theme] .login-brand h1 span {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--accent);
+}
+
+html[data-theme] .switch {
+  background: var(--stroke-2);
+}
+
+html[data-theme] .switch[aria-checked="true"] {
+  background: var(--accent);
+}
+
+html[data-theme] .tab[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+html[data-theme] .tabbar,
+html[data-theme] .toast {
+  border-color: var(--stroke-2);
+  box-shadow: var(--shadow);
+}
+
+html[data-theme] .sync-pill[data-state="saving"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+html[data-theme] .product,
+html[data-theme] .sales-row,
+html[data-theme] .catalog-product,
+html[data-theme] .update {
+  background: var(--row);
+}
+
+html[data-theme] .sheet {
+  background: var(--surface);
+}
+
+html[data-theme] .sheet .confirm-danger {
+  background: var(--red);
+  color: #fff;
+}
+
+html[data-theme] .field,
+html[data-theme] .login-field input {
+  background-color: var(--input);
+}
+
+html[data-theme="black"] .field,
+html[data-theme="black"] .login-field input {
+  background-color: #111;
+}
+
+html[data-theme] .field:focus,
+html[data-theme] .login-field input:focus,
+html[data-theme] .counter-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+html[data-theme] .counter-input,
+html[data-theme] .sales-row input {
+  background: var(--input);
+}
+
+html[data-theme] .product.product-drop-before:after,
+html[data-theme] .product.product-drop-after:after {
+  box-shadow: none;
+}
+
+html[data-theme="white"] .product.product-dragging {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="white"] .sheet-backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.hero[role="button"] {
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.hero[role="button"]:active {
+  transform: scale(0.985);
+}
+
+button.tile {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.12s;
+}
+
+button.tile:active {
+  transform: scale(0.96);
+}
+
+#chartView {
+  height: var(--app-h, 100dvh);
+  overflow: hidden;
+  gap: 8px;
+  padding-bottom: calc(var(--tabbar) + var(--safe-bottom) + 18px);
+}
+
+#chartView .page-head {
+  padding: 4px 2px 0;
+}
+
+#chartView .page-head h1 {
+  font-size: 28px;
+}

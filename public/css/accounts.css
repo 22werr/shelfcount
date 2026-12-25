@@ -1,0 +1,294 @@
+/* Category colours, demo accounts, users, passwords, products and bulk edit. */
+
+.cat-1 {
+  --c: #5aa8ff;
+}
+
+.cat-2 {
+  --c: #ffb35c;
+}
+
+.cat-3 {
+  --c: #5fd39a;
+}
+
+.cat-4 {
+  --c: #ff7a90;
+}
+
+.cat-5 {
+  --c: #b08cff;
+}
+
+.cat-6 {
+  --c: #4fd0d6;
+}
+
+/* Long product names wrap instead of pushing the numbers away. */
+.product-name,
+.sales-row span,
+.catalog-product span,
+.bulk-row strong,
+.count-change strong,
+.runout-row strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.runout-row {
+  grid-template-columns: minmax(0, 1.5fr) minmax(40px, 1fr) auto;
+}
+
+.count-card h2 {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.bulk-row strong {
+  font-size: 14px;
+}
+
+.chart-tiles {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chart-tile {
+  flex: 1 0 118px;
+}
+
+.tiles {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.add-category {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--stroke);
+}
+
+.add-category .btn {
+  width: auto;
+  padding: 0 16px;
+}
+
+.not-allowed {
+  display: none !important;
+}
+
+.demo-login {
+  width: 100%;
+  margin-top: 22px;
+  text-align: center;
+}
+
+.demo-login p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.demo-users {
+  display: grid;
+  gap: 8px;
+}
+
+.demo-user {
+  display: grid;
+  gap: 2px;
+  padding: 11px 14px;
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.demo-user small {
+  color: var(--muted);
+}
+
+.demo-user:hover,
+.demo-user:focus-visible {
+  border-color: var(--accent);
+}
+
+.login-field + label {
+  margin-top: 12px;
+}
+
+.counter-readonly {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-details {
+  display: block;
+}
+
+.list-details summary {
+  cursor: pointer;
+}
+
+.password-form,
+.user-form {
+  display: grid;
+  gap: 10px;
+}
+
+.password-form {
+  margin-top: 14px;
+}
+
+select.field {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 13px center;
+  background-repeat: no-repeat;
+}
+
+.user-list {
+  display: grid;
+  gap: 10px;
+}
+
+.user-row {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--row);
+}
+
+.user-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 12px;
+  align-items: center;
+}
+
+.user-copy {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.user-copy small {
+  color: var(--muted);
+}
+
+.user-row.is-inactive .user-copy {
+  opacity: 0.55;
+}
+
+.user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.user-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.user-password.hidden {
+  display: none;
+}
+
+.btn-small-danger {
+  color: var(--red);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bulk-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bulk-rows {
+  display: grid;
+  gap: 14px;
+}
+
+.bulk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 96px;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 0;
+}
+
+.bulk-row .field {
+  height: 44px;
+  padding: 0 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bulk-row .field.is-changed {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.bulk-head span {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.bulk-head h2 {
+  margin: 0;
+}
+
+.bulk-bar {
+  position: sticky;
+  bottom: calc(var(--tabbar) + var(--safe-bottom) + 22px);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--stroke-2);
+  border-radius: 20px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+}
+
+.bulk-bar span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.bulk-bar .btn-primary {
+  width: auto;
+  padding: 0 20px;
+}
+
+.note:empty {
+  display: none;
+}
+
+.user-list {
+  margin-top: 10px;
+}
+
+.login-form .btn-primary {
+  margin-top: 8px;
+}
+
+.edit-sales {
+  margin-top: 14px;
+}
