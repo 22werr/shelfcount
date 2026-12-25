@@ -1,0 +1,2 @@
+# Local development only. Copy to .dev.vars and choose a password (8 or more characters).
+ADMIN_PASSWORD=
