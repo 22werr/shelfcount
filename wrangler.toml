@@ -1,0 +1,25 @@
+name = "shelfcount"
+main = "worker/index.js"
+compatibility_date = "2026-09-09"
+
+# Creates the first admin account. The value lives in Cloudflare, never in this repository.
+[secrets]
+required = ["ADMIN_PASSWORD"]
+
+[assets]
+directory = "./public"
+
+[triggers]
+crons = ["0 3 * * *"]
+
+# Created automatically on the first deploy.
+[[kv_namespaces]]
+binding = "BACKUPS"
+
+[[durable_objects.bindings]]
+name = "STOCK_STORE"
+class_name = "StockStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StockStore"]
